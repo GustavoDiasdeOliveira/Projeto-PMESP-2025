@@ -1,0 +1,445 @@
+// ============================
+// DADOS
+// ============================
+const topics = {
+  portugues: [
+    "Leitura e interpretação: textos literários e não literários",
+    "Sinônimos e antônimos",
+    "Sentido próprio e figurado das palavras",
+    "Pontuação (vírgula, ponto, dois-pontos, etc.)",
+    "Classes de palavras: substantivo",
+    "Classes de palavras: adjetivo, numeral",
+    "Classes de palavras: pronome, verbo",
+    "Classes de palavras: advérbio, preposição, conjunção",
+    "Concordância verbal e nominal",
+    "Regência verbal e nominal",
+    "Colocação pronominal",
+    "Crase",
+  ],
+  matematica: [
+    "Números inteiros: operações e propriedades",
+    "Números racionais: fração e decimal",
+    "Mínimo múltiplo comum",
+    "Razão e proporção",
+    "Porcentagem",
+    "Regra de três simples",
+    "Média aritmética simples",
+    "Equação do 1º grau",
+    "Sistema de equações do 1º grau",
+    "Sistema métrico: medidas (tempo, comprimento, capacidade)",
+    "Tabelas e gráficos: relação entre grandezas",
+    "Geometria: forma, perímetro, área, volume, Pitágoras",
+    "Raciocínio lógico",
+    "Resolução de situações-problema",
+  ],
+  historiaGeral: [
+    "Primeira Guerra Mundial",
+    "Nazifascismo e Segunda Guerra Mundial",
+    "A Guerra Fria",
+    "Globalização e políticas neoliberais",
+  ],
+  historiaBrasil: [
+    "Revolução de 1930 e Era Vargas",
+    "As Constituições Republicanas",
+    "Estrutura política e movimentos sociais no período militar",
+    "Abertura política e redemocratização",
+  ],
+  geografiaGeral: [
+    "Nova ordem mundial e espaço geopolítico",
+    "Globalização (aspectos econômicos e culturais)",
+    "Principais problemas ambientais",
+  ],
+  geografiaBrasil: [
+    "Relevo e hidrografia brasileiros",
+    "Clima e vegetação do Brasil",
+    "População: crescimento, distribuição e movimentos",
+    "Atividades econômicas: indústria, urbanização, energia, agropecuária",
+    "Impactos ambientais no Brasil",
+  ],
+  atualidades: [
+    "Acompanhar notícias dos últimos 6 meses (fatos nacionais e internacionais) - prática de resumo",
+  ],
+  informatica: [
+    "Windows 10: pastas, diretórios, atalhos, manipulação de arquivos",
+    "Word 2016: edição e formatação, cabeçalhos, parágrafos, tabelas",
+    "Excel 2016: fórmulas, funções, tabelas e gráficos",
+    "PowerPoint 2016: slides, animações e apresentação",
+    "Correio eletrônico: envio e anexos",
+    "Internet: URL, links, busca e impressão",
+    "Google Workspace e Microsoft Teams: conceitos básicos",
+  ],
+  administracao: [
+    "Constituição Federal: Direitos e Garantias Fundamentais (Tít. II)",
+    "Constituição Federal: Organização do Estado e Administração Pública (Tít. III)",
+    "Constituição Federal: Defesa do Estado e Segurança Pública (Tít. V)",
+    "Constituição do Estado de SP: Organização dos Poderes e Segurança Pública",
+    "Lei 12.527/11 (Acesso à Informação) e Decreto 68.155/23",
+  ],
+};
+
+const WEEKS = 8;
+const DAYS = ["Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado"];
+const BLOCKS = [
+  "07:00 – 08:45",
+  "09:00 – 10:45",
+  "11:00 – 12:45",
+  "13:00 – 14:45",
+];
+
+const weeklyPattern = {
+  Segunda: ["portugues", "matematica", "portugues", "matematica"],
+  Terça: [
+    "historiaGeral",
+    "geografiaGeral",
+    "historiaBrasil",
+    "geografiaBrasil",
+  ],
+  Quarta: ["portugues", "matematica", "portugues", "matematica"],
+  Quinta: ["administracao", "informatica", "administracao", "informatica"],
+  Sexta: ["historiaBrasil", "geografiaBrasil", "atualidades", "revisao"],
+  Sábado: ["revisao_port", "revisao_mat", "revisao_hg", "simulado"],
+};
+
+const iter = {};
+Object.keys(topics).forEach((k) => (iter[k] = 0));
+let plan = {};
+
+function nextTopic(subject) {
+  if (
+    subject === "revisao" ||
+    subject === "simulado" ||
+    subject.startsWith("revisao")
+  )
+    return subject;
+  const arr = topics[subject];
+  if (!arr) return "Tópico geral";
+  const i = iter[subject] % arr.length;
+  iter[subject]++;
+  return arr[i];
+}
+
+function generatePlan() {
+  plan = {};
+  for (let w = 1; w <= WEEKS; w++) {
+    plan[w] = {};
+    for (const day of DAYS) {
+      plan[w][day] = [];
+      const subjects = weeklyPattern[day];
+      for (const s of subjects) {
+        if (s === "revisao") {
+          plan[w][day].push({
+            time: BLOCKS[plan[w][day].length],
+            topic: "Revisão geral (resolver questões da semana)",
+          });
+        } else if (s === "revisao_port") {
+          plan[w][day].push({
+            time: BLOCKS[0],
+            topic: "Revisão Português (questões)",
+          });
+        } else if (s === "revisao_mat") {
+          plan[w][day].push({
+            time: BLOCKS[1],
+            topic: "Revisão Matemática (questões)",
+          });
+        } else if (s === "revisao_hg") {
+          plan[w][day].push({
+            time: BLOCKS[2],
+            topic: "Revisão História/Geografia",
+          });
+        } else if (s === "simulado") {
+          plan[w][day].push({
+            time: BLOCKS[3],
+            topic:
+              "Simulado completo (mistura de disciplinas) — Sem tempo",
+          });
+        } else {
+          plan[w][day].push({
+            time: BLOCKS[plan[w][day].length],
+            topic: nextTopic(s),
+          });
+        }
+      }
+    }
+  }
+}
+
+const STORAGE_KEY = "cronograma_estudos_state_v2";
+
+function saveState(state) {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+}
+
+function loadState() {
+  try {
+    return JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+  } catch {
+    return {};
+  }
+}
+
+// ============================
+// RENDER
+// ============================
+function renderWeeks() {
+  const tabs = document.getElementById("weeks");
+  tabs.innerHTML = "";
+  for (let w = 1; w <= WEEKS; w++) {
+    const btn = document.createElement("button");
+    btn.className = "week-btn";
+    btn.textContent = "Semana " + w;
+    btn.onclick = () => selectWeek(w);
+    tabs.appendChild(btn);
+  }
+  selectWeek(1);
+}
+
+function selectWeek(week) {
+  document
+    .querySelectorAll(".week-btn")
+    .forEach((b, i) => b.classList.toggle("active", i === week - 1));
+  const container = document.getElementById("weekContent");
+  container.innerHTML = "";
+  const state = loadState();
+  const weekData = plan[week];
+
+  const grid = document.createElement("div");
+  grid.className = "day-grid";
+  for (const day of DAYS) {
+    const card = document.createElement("div");
+    card.className = "day";
+    const h = document.createElement("h3");
+    h.textContent = day;
+    card.appendChild(h);
+    for (const b of weekData[day]) {
+      const id = `w${week}_${day}_${b.time}`.replace(/\s|–|:/g, "_");
+      const div = document.createElement("div");
+      div.className = "block";
+      const t = document.createElement("time");
+      t.textContent = b.time;
+      div.appendChild(t);
+      const label = document.createElement("label");
+      label.innerHTML = `<strong>${b.topic}</strong>`;
+      div.appendChild(label);
+      const chk = document.createElement("input");
+      chk.type = "checkbox";
+      chk.id = id;
+      if (state[id]) chk.checked = true;
+      chk.onchange = () => {
+        state[id] = chk.checked;
+        saveState(state);
+        updateProgress(week);
+        updateOverall();
+      };
+      div.appendChild(chk);
+      card.appendChild(div);
+    }
+    grid.appendChild(card);
+  }
+  container.appendChild(grid);
+  updateProgress(week);
+}
+
+function updateProgress(week) {
+  const state = loadState();
+  const weekData = plan[week];
+  let total = 0,
+    done = 0;
+  for (const day of DAYS) {
+    for (const b of weekData[day]) {
+      total++;
+      const id = `w${week}_${day}_${b.time}`.replace(/\s|–|:/g, "_");
+      if (state[id]) done++;
+    }
+  }
+  const pct = total ? Math.round((done / total) * 100) : 0;
+  document.getElementById("progressBar").style.width = pct + "%";
+  document.getElementById(
+    "progressText"
+  ).textContent = `${done}/${total} blocos concluídos (${pct}%)`;
+}
+
+function updateOverall() {
+  const state = loadState();
+  let total = 0,
+    done = 0;
+  for (let w = 1; w <= WEEKS; w++) {
+    for (const day of DAYS) {
+      for (const b of plan[w][day]) {
+        total++;
+        const id = `w${w}_${day}_${b.time}`.replace(/\s|–|:/g, "_");
+        if (state[id]) done++;
+      }
+    }
+  }
+  const pct = total ? Math.round((done / total) * 100) : 0;
+  document.getElementById(
+    "overall"
+  ).textContent = `${done}/${total} blocos concluídos no total — Progresso: ${pct}%`;
+}
+
+// ============================
+// CONTROLES
+// ============================
+document.addEventListener("click", (e) => {
+  const state = loadState();
+  const targetId = e.target.id;
+
+  if (targetId === "markWeek") {
+    const current = Number(
+      document.querySelector(".week-btn.active").textContent.replace("Semana ", "")
+    );
+    for (const day of DAYS) {
+      for (const b of plan[current][day]) {
+        const id = `w${current}_${day}_${b.time}`.replace(/\s|–|:/g, "_");
+        state[id] = true;
+      }
+    }
+    saveState(state);
+    selectWeek(current);
+    updateOverall();
+  }
+
+  if (targetId === "clearWeek") {
+    const current = Number(
+      document.querySelector(".week-btn.active").textContent.replace("Semana ", "")
+    );
+    for (const day of DAYS) {
+      for (const b of plan[current][day]) {
+        const id = `w${current}_${day}_${b.time}`.replace(/\s|–|:/g, "_");
+        delete state[id];
+      }
+    }
+    saveState(state);
+    selectWeek(current);
+    updateOverall();
+  }
+
+  if (targetId === "resetAll") {
+    if (confirm("Tem certeza? Isso vai apagar todo o progresso salvo localmente.")) {
+      localStorage.removeItem(STORAGE_KEY);
+      location.reload();
+    }
+  }
+
+  if (targetId === "exportCsv") exportCSV();
+  if (targetId === "toggleAllReminders") {
+    const el = document.getElementById("programSummary");
+    el.textContent = buildProgramSummary();
+    window.scrollTo({ top: document.body.scrollHeight, behavior: "smooth" });
+  }
+
+  if (targetId === "toggleTheme") toggleTheme();
+});
+
+document.getElementById("search").addEventListener("input", (e) => {
+  const q = e.target.value.trim().toLowerCase();
+  if (!q) {
+    document.querySelectorAll(".block").forEach((b) => (b.style.display = "flex"));
+    return;
+  }
+  document.querySelectorAll(".block").forEach((b) => {
+    const text = b.querySelector("label").innerText.toLowerCase();
+    b.style.display = text.includes(q) ? "flex" : "none";
+  });
+});
+
+function buildProgramSummary() {
+  let s = "";
+  for (const key in topics) {
+    s += `== ${key.toUpperCase()} ==\n${topics[key].join("\n")}\n\n`;
+  }
+  s +=
+    "== Observação ==\nSábados são reservados para revisão e simulados completos.";
+  return s;
+}
+
+function exportCSV() {
+  let rows = ["Semana,Dia,Horário,Conteúdo,Concluído"];
+  const state = loadState();
+  for (let w = 1; w <= WEEKS; w++) {
+    for (const day of DAYS) {
+      for (const b of plan[w][day]) {
+        const id = `w${w}_${day}_${b.time}`.replace(/\s|–|:/g, "_");
+        const done = state[id] ? "SIM" : "NAO";
+        rows.push(
+          [w, day, b.time, '"' + b.topic.replace(/"/g, '""') + '"', done].join(
+            ","
+          )
+        );
+      }
+    }
+  }
+  const csv = rows.join("\n");
+  const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "cronograma_estudos.csv";
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+
+// DARK MODE
+// ============================
+function toggleTheme(save = true) {
+  const body = document.body;
+  const current = body.getAttribute("data-theme");
+  const next = current === "light" ? "dark" : "light";
+  body.setAttribute("data-theme", next);
+
+  // Atualiza o ícone
+  const icon = document.querySelector("#toggleTheme i");
+  icon.className = next === "dark" ? "bi bi-sun" : "bi bi-moon";
+
+  // Salva no localStorage
+  if (save) localStorage.setItem("theme", next);
+}
+
+// Aplica tema salvo ao carregar
+document.addEventListener("DOMContentLoaded", () => {
+  // Recupera tema do localStorage
+  const savedTheme = localStorage.getItem("theme") || "light";
+  document.body.setAttribute("data-theme", savedTheme);
+
+  // Atualiza ícone
+  const icon = document.querySelector("#toggleTheme i");
+  icon.className = savedTheme === "dark" ? "bi bi-sun" : "bi bi-moon";
+
+  // Adiciona listener direto ao botão
+  const btn = document.getElementById("toggleTheme");
+  btn.addEventListener("click", () => toggleTheme());
+});
+
+
+// Aplica tema salvo ao carregar
+document.addEventListener("DOMContentLoaded", () => {
+  const savedTheme = localStorage.getItem("theme") || "light";
+  document.body.setAttribute("data-theme", savedTheme);
+  const icon = document.querySelector("#toggleTheme i");
+  icon.className = savedTheme === "dark" ? "bi bi-sun" : "bi bi-moon";
+});
+
+// ============================
+// INICIALIZAÇÃO
+// ============================
+generatePlan();
+renderWeeks();
+updateOverall();
+document.getElementById("programSummary").textContent = buildProgramSummary();
+
+
+
+// MENU MOBILE
+document.getElementById("menuToggle").addEventListener("click", () => {
+  const menu = document.querySelector(".topbar-controls");
+  menu.classList.toggle("open");
+
+  // alterna ícone hambúrguer ↔ X
+  const icon = document.querySelector("#menuToggle i");
+  if (menu.classList.contains("open")) {
+    icon.className = "bi bi-x";
+  } else {
+    icon.className = "bi bi-list";
+  }
+});
