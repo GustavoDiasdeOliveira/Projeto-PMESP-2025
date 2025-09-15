@@ -127,9 +127,22 @@ function generatePlan() {
       const subjects = weeklyPattern[day];
       for (const s of subjects) {
         if (s === "revisao") {
+          // Sexta-feira: substituir revisão geral por redação a partir da semana 3
+          const temasRedacao = [
+            "Segurança pública e cidadania",
+            "Ética e integridade no serviço público",
+            "Violência urbana e prevenção",
+            "Políticas de inclusão social",
+            "Direitos humanos e responsabilidade civil",
+            "Tecnologia e segurança pública",
+          ];
+
           plan[w][day].push({
             time: BLOCKS[plan[w][day].length],
-            topic: "Revisão geral (resolver questões da semana)",
+            topic:
+              w >= 3
+                ? `Redação: ${temasRedacao[w - 3]}`
+                : "Redação (prática de escrita)",
           });
         } else if (s === "revisao_port") {
           plan[w][day].push({
@@ -149,8 +162,7 @@ function generatePlan() {
         } else if (s === "simulado") {
           plan[w][day].push({
             time: BLOCKS[3],
-            topic:
-              "Simulado completo (mistura de disciplinas) — Sem tempo",
+            topic: "Simulado completo (mistura de disciplinas) — Sem tempo",
           });
         } else {
           plan[w][day].push({
@@ -286,7 +298,9 @@ document.addEventListener("click", (e) => {
 
   if (targetId === "markWeek") {
     const current = Number(
-      document.querySelector(".week-btn.active").textContent.replace("Semana ", "")
+      document
+        .querySelector(".week-btn.active")
+        .textContent.replace("Semana ", "")
     );
     for (const day of DAYS) {
       for (const b of plan[current][day]) {
@@ -301,7 +315,9 @@ document.addEventListener("click", (e) => {
 
   if (targetId === "clearWeek") {
     const current = Number(
-      document.querySelector(".week-btn.active").textContent.replace("Semana ", "")
+      document
+        .querySelector(".week-btn.active")
+        .textContent.replace("Semana ", "")
     );
     for (const day of DAYS) {
       for (const b of plan[current][day]) {
@@ -315,7 +331,9 @@ document.addEventListener("click", (e) => {
   }
 
   if (targetId === "resetAll") {
-    if (confirm("Tem certeza? Isso vai apagar todo o progresso salvo localmente.")) {
+    if (
+      confirm("Tem certeza? Isso vai apagar todo o progresso salvo localmente.")
+    ) {
       localStorage.removeItem(STORAGE_KEY);
       location.reload();
     }
@@ -334,7 +352,9 @@ document.addEventListener("click", (e) => {
 document.getElementById("search").addEventListener("input", (e) => {
   const q = e.target.value.trim().toLowerCase();
   if (!q) {
-    document.querySelectorAll(".block").forEach((b) => (b.style.display = "flex"));
+    document
+      .querySelectorAll(".block")
+      .forEach((b) => (b.style.display = "flex"));
     return;
   }
   document.querySelectorAll(".block").forEach((b) => {
@@ -379,7 +399,6 @@ function exportCSV() {
   URL.revokeObjectURL(url);
 }
 
-
 // DARK MODE
 // ============================
 function toggleTheme(save = true) {
@@ -411,7 +430,6 @@ document.addEventListener("DOMContentLoaded", () => {
   btn.addEventListener("click", () => toggleTheme());
 });
 
-
 // Aplica tema salvo ao carregar
 document.addEventListener("DOMContentLoaded", () => {
   const savedTheme = localStorage.getItem("theme") || "light";
@@ -427,8 +445,6 @@ generatePlan();
 renderWeeks();
 updateOverall();
 document.getElementById("programSummary").textContent = buildProgramSummary();
-
-
 
 // MENU MOBILE
 document.getElementById("menuToggle").addEventListener("click", () => {
